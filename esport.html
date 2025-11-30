@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="e스포츠 성향 테스트 : 나의 DNA 찾기">
+    <meta property="og:description" content="치킨 취향으로 알아보는 나의 e스포츠 플레이 스타일은? 소름돋는 결과 확인하기!">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop">
+    <title>e스포츠 성향 테스트</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        body {
+            background-color: #0a0a12;
+            color: #ffffff;
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: linear-gradient(145deg, #161625, #0f0f1a);
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(82, 113, 255, 0.2);
+            border: 1px solid #333;
+        }
+
+        h1 {
+            color: #5271ff;
+            text-shadow: 0 0 10px rgba(82, 113, 255, 0.5);
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin: 12px 0;
+            background-color: #2a2a3d;
+            border: 1px solid #5271ff;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn:hover, .btn:active {
+            background-color: #5271ff;
+            transform: scale(0.98);
+        }
+
+        .hidden { display: none; }
+
+        .progress-bar {
+            width: 100%;
+            background-color: #333;
+            height: 8px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #5271ff;
+            width: 0%;
+            transition: width 0.3s ease-in-out;
+        }
+
+        .question-box {
+            font-size: 22px;
+            margin-bottom: 40px;
+            font-weight: bold;
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+
+        .result-title {
+            font-size: 28px;
+            color: #00ffcc;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .result-desc {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #ddd;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            word-break: keep-all;
+        }
+
+        .match-game {
+            background-color: rgba(82, 113, 255, 0.2);
+            color: #5271ff;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+            border: 1px solid #5271ff;
+        }
+        
+        .restart-btn {
+            background-color: #ff4757;
+            border: none;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container" id="start-screen">
+        <h1>🎮 e스포츠 성향 테스트</h1>
+        <p class="subtitle">나는 어떤 프로게이머 스타일일까?</p>
+        <div style="font-size: 50px; margin: 30px 0;">🧬</div>
+        <p style="margin-bottom: 30px; color: #ccc; line-height: 1.5;">
+            치킨 취향부터 위기 대처법까지!<br>
+            5가지 질문으로 알아보는<br>
+            나의 <b>e스포츠 DNA</b> 찾기
+        </p>
+        <button class="btn" onclick="startTest()">테스트 시작하기 GO!</button>
+    </div>
+
+    <div class="container hidden" id="quiz-screen">
+        <div class="progress-bar"><div class="progress" id="progress"></div></div>
+        <div class="question-box" id="question">질문</div>
+        <div id="answers"></div>
+    </div>
+
+    <div class="container hidden" id="result-screen">
+        <p style="color:#aaa; font-size:14px; margin-bottom:5px;">나의 e스포츠 DNA는?</p>
+        <div class="result-title" id="result-title"></div>
+        <div class="result-desc" id="result-desc"></div>
+        <div class="match-game" id="match-game"></div>
+        
+        <button class="btn" onclick="copyLink()">🔗 테스트 링크 복사하기</button>
+        <button class="btn restart-btn" onclick="location.reload()">🔄 다시 테스트하기</button>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Q1. 친구랑 치킨 먹을 때 내 픽은?",
+                a: [
+                    { text: "뿌링클에 치즈볼 국룰이지! (검증된 맛)", type: "A" },
+                    { text: "오늘은 매운거 땡기는데? (즉흥 주문)", type: "B" },
+                    { text: "너희 뭐 먹고 싶어? (의견 조율)", type: "C" }
+                ]
+            },
+            {
+                q: "Q2. 인생 최대 위기가 닥쳤을 때?",
+                a: [
+                    { text: "잠깐 스탑! 머릿속으로 시뮬레이션.", type: "A" },
+                    { text: "아몰랑 일단 몸으로 부딪혀본다!", type: "B" },
+                    { text: "야 얘들아 ㅠㅠ 나 망한듯 (SOS)", type: "C" }
+                ]
+            },
+            {
+                q: "Q3. 주말 약속 시간 30분 전!",
+                a: [
+                    { text: "약속 장소 근처 카페에서 이미 대기 중", type: "A" },
+                    { text: "방금 샤워 끝냄. 5분 컷 가능 ㅇㅇ", type: "B" },
+                    { text: "단톡방에서 맛집 링크 공유하는 중", type: "C" }
+                ]
+            },
+            {
+                q: "Q4. 내가 생각하는 인생 명장면은?",
+                a: [
+                    { text: "상대의 허를 찌르는 전략이 적중할 때", type: "A" },
+                    { text: "1대5 상황에서 펜타킬하고 소리 지를 때", type: "B" },
+                    { text: "끝나고 '오늘 진짜 재밌었다' 웃을 때", type: "C" }
+                ]
+            },
+            {
+                q: "Q5. 팀원이 너무 못할 때 속마음?",
+                a: [
+                    { text: "'아 저렇게 하면 안 되는데..' (속으로 훈수)", type: "A" },
+                    { text: "'야 나한테 붙어! 내가 캐리함' (오더)", type: "B" },
+                    { text: "'괜찮아 다음 판 잘하면 돼' (격려)", type: "C" }
+                ]
+            }
+        ];
+
+        const results = {
+            "A": {
+                title: "🧠 두뇌 풀가동 설계 장인",
+                desc: "<b>'이건 다 내 계산 범위 안이야.'</b><br><br>당신은 머리 쓰는 것에 쾌감을 느끼는 전략가입니다. 복잡한 상황을 분석하고 승리 공식을 짜는 것에 희열을 느낍니다. 브레나에서 당신의 큰 그림을 보여주세요!",
+                game: "🎮 추천: TFT (전략적 팀 전투)"
+            },
+            "B": {
+                title: "🔥 피지컬 미친 빡겜러",
+                desc: "<b>'내 반응속도 봤냐? 쩔었지?'</b><br><br>동물적인 감각과 승부욕으로 게임을 캐리하는 타입! 빠른 판단력과 화려한 컨트롤이 당신의 무기입니다. 브레나 고사양 PC로 MVP를 노려보세요.",
+                game: "🎮 추천: 발로란트 (Valorant)"
+            },
+            "C": {
+                title: "🥳 분위기 메이커 팀 챔피언",
+                desc: "<b>'얘들아, 우리끼리 재밌으면 된 거야!'</b><br><br>혼자 하는 게임은 노잼! 함께할 때 빛나는 인싸 타입입니다. 팀의 사기를 올리고 소통하며 승리를 이끕니다. 친구들과 듀오석 고고!",
+                game: "🎮 추천: 리그 오브 레전드 (LoL)"
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = { A: 0, B: 0, C: 0 };
+
+        function startTest() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question').innerText = q.q;
+            document.getElementById('progress').style.width = ((currentQuestion / questions.length) * 100) + '%';
+            
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            
+            q.a.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.classList.add('btn');
+                btn.innerText = answer.text;
+                btn.onclick = () => selectAnswer(answer.type);
+                answersDiv.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(type) {
+            scores[type]++;
+            currentQuestion++;
+            if (currentQuestion < questions.length) showQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            let maxScore = 0;
+            let resultType = 'A';
+            for (let type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    resultType = type;
+                }
+            }
+
+            const result = results[resultType];
+            document.getElementById('result-title').innerText = result.title;
+            document.getElementById('result-desc').innerHTML = result.desc;
+            document.getElementById('match-game').innerText = result.game;
+        }
+
+        function copyLink() {
+            const dummy = document.createElement('input');
+            document.body.appendChild(dummy);
+            dummy.value = window.location.href;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            alert("링크가 복사되었습니다! 블로그나 친구에게 공유하세요.");
+        }
+    </script>
+</body>
+</html>
